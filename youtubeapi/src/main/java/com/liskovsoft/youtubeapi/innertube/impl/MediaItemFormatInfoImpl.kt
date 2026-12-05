@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper
 import com.liskovsoft.youtubeapi.app.AppService
 import com.liskovsoft.youtubeapi.app.PoTokenGate
 import com.liskovsoft.youtubeapi.common.helpers.AppClient
+import com.liskovsoft.youtubeapi.common.helpers.LoudnessHelper
 import com.liskovsoft.youtubeapi.formatbuilders.hlsbuilder.YouTubeUrlListBuilder
 import com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder
 import com.liskovsoft.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser
@@ -41,7 +42,6 @@ import com.liskovsoft.youtubeapi.videoinfo.models.VideoUrlHolder
 import io.reactivex.Observable
 import java.io.InputStream
 import java.util.regex.Pattern
-import kotlin.math.pow
 
 private const val PARAM_EVENT_ID = "ei"
 private const val PARAM_VM = "vm"
@@ -218,25 +218,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
 
     override fun hasExtendedHlsFormats() = _hasExtendedHlsFormats
 
-    override fun getVolumeLevel(): Float {
-        var result = 1.0f // the live loudness
-        
-        if (_loudnessDb != 0f) {
-            // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
-            // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
-            // Low test - R.E.M. and high test - Lindemann
-            var normalLevel = 10.0.pow((_loudnessDb / 20.0f).toDouble()).toFloat()
-            if (normalLevel > 1.95) { // don't normalize?
-                // System of a Down - Lonely Day
-                //normalLevel = 1.0f;
-                normalLevel = 1.5f
-            }
-            // Calculate the result as subtract of the video volume and the max volume
-            result = 2.0f - normalLevel
-        }
-
-        return result / 2
-    }
+    override fun getVolumeLevel() = LoudnessHelper.getVolumeLevel(_loudnessDb)
 
     override fun createMpdStream(): InputStream? {
         return YouTubeMPDBuilder.from(this).build()

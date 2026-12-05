@@ -11,6 +11,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.app.AppService;
 import com.liskovsoft.youtubeapi.app.PoTokenGate;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
+import com.liskovsoft.youtubeapi.common.helpers.LoudnessHelper;
 import com.liskovsoft.youtubeapi.formatbuilders.hlsbuilder.YouTubeUrlListBuilder;
 import com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder;
 import com.liskovsoft.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser;
@@ -292,49 +293,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
 
     @Override
     public float getVolumeLevel() {
-        float result = 1.0f; // the live loudness
-
-        //if (mLoudnessDb != 0) {
-        //    // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
-        //    // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
-        //    float normalLevel = (float) Math.pow(10.0f, -mLoudnessDb / 50.0f);
-        //    result = Math.min(normalLevel, 2.5f);
-        //    result *= 0.6f; // minimize distortions
-        //}
-
-        //if (mLoudnessDb != 0) {
-        //    // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
-        //    // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
-        //    float normalLevel = (float) Math.pow(10.0f, -mLoudnessDb / 20.0f);
-        //    //float multiplier = 0.2f;
-        //    float multiplier = 0.3f;
-        //    result = Math.min(normalLevel, 1.5f / multiplier); // 1.5 max volume
-        //    result *= multiplier; // minimize distortions
-        //}
-
-        //if (mLoudnessDb != 0) {
-        //    // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
-        //    // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
-        //    float normalLevel = (float) Math.pow(10.0f, -mLoudnessDb / 15.0f);
-        //    result = Math.min(normalLevel, 4f);
-        //    result *= 0.3f; // minimize distortions
-        //}
-
-        if (mLoudnessDb != 0) {
-            // Original tv web: Math.min(1, 10 ** (-loudnessDb / 20))
-            // -5db...5db (0.7...1.4) Base formula: normalLevel*10^(-db/20)
-            // Low test - R.E.M. and high test - Lindemann
-            float normalLevel = (float) Math.pow(10.0f, mLoudnessDb / 20.0f);
-            if (normalLevel > 1.95) { // don't normalize?
-                // System of a Down - Lonely Day
-                //normalLevel = 1.0f;
-                normalLevel = 1.5f;
-            }
-            // Calculate the result as subtract of the video volume and the max volume
-            result = 2.0f - normalLevel;
-        }
-
-        return result / 2;
+        return LoudnessHelper.getVolumeLevel(mLoudnessDb);
     }
 
     @Override
