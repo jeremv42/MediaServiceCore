@@ -20,6 +20,7 @@ import com.liskovsoft.youtubeapi.innertube.models.PlayerResult
 import com.liskovsoft.youtubeapi.innertube.utils.getAdaptiveFormats
 import com.liskovsoft.youtubeapi.innertube.utils.getLegacyFormats
 import com.liskovsoft.youtubeapi.innertube.utils.getLoudnessDb
+import com.liskovsoft.youtubeapi.innertube.utils.getLoudnessTargetLkfs
 import com.liskovsoft.youtubeapi.innertube.utils.getMergeCaptionTracks
 import com.liskovsoft.youtubeapi.innertube.utils.getPaidContentText
 import com.liskovsoft.youtubeapi.innertube.utils.getPlayabilityDescription
@@ -28,6 +29,7 @@ import com.liskovsoft.youtubeapi.innertube.utils.getPlayabilityStatus
 import com.liskovsoft.youtubeapi.innertube.utils.getServerAbrStreamingUrl
 import com.liskovsoft.youtubeapi.innertube.utils.getStartTimestamp
 import com.liskovsoft.youtubeapi.innertube.utils.getStoryboardSpec
+import com.liskovsoft.youtubeapi.innertube.utils.getTrackAbsoluteLoudnessLkfs
 import com.liskovsoft.youtubeapi.innertube.utils.getTrailerVideoId
 import com.liskovsoft.youtubeapi.innertube.utils.getUploadDate
 import com.liskovsoft.youtubeapi.innertube.utils.getVideoPlaybackUstreamerConfig
@@ -103,6 +105,8 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         !_isLive && _hlsManifestUrl == null && _isAdaptiveFullHD
     }
     private val _loudnessDb by lazy { playerResult.getLoudnessDb() }
+    private val _trackAbsoluteLoudnessLkfs by lazy { playerResult.getTrackAbsoluteLoudnessLkfs() }
+    private val _loudnessTargetLkfs by lazy { playerResult.getLoudnessTargetLkfs() }
     private val _storyboardSpec by lazy { playerResult.getStoryboardSpec() }
     private val _trailerVideoId by lazy { playerResult.getTrailerVideoId() }
     private val _playabilityStatus by lazy { playerResult.getPlayabilityStatus() }
@@ -218,7 +222,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
 
     override fun hasExtendedHlsFormats() = _hasExtendedHlsFormats
 
-    override fun getVolumeLevel() = LoudnessHelper.getVolumeLevel(_loudnessDb)
+    override fun getVolumeLevel() = LoudnessHelper.getVolumeLevel(_loudnessDb, _trackAbsoluteLoudnessLkfs, _loudnessTargetLkfs)
 
     override fun createMpdStream(): InputStream? {
         return YouTubeMPDBuilder.from(this).build()

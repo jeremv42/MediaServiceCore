@@ -66,6 +66,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     private int mSegmentDurationUs;
     private boolean mHasExtendedHlsFormats;
     private float mLoudnessDb;
+    private Float mTrackAbsoluteLoudnessLkfs;
+    private Float mLoudnessTargetLkfs;
     private boolean mContainsAdaptiveVideoFormats;
     private boolean mIsAuth;
     private boolean mIsSynced;
@@ -157,6 +159,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         formatInfo.mSegmentDurationUs = videoInfo.getSegmentDurationUs();
         formatInfo.mHasExtendedHlsFormats = videoInfo.hasExtendedHlsFormats();
         formatInfo.mLoudnessDb = videoInfo.getLoudnessDb();
+        formatInfo.mTrackAbsoluteLoudnessLkfs = videoInfo.getTrackAbsoluteLoudnessLkfs();
+        formatInfo.mLoudnessTargetLkfs = videoInfo.getLoudnessTargetLkfs();
         formatInfo.mPaidContentText = videoInfo.getPaidContentText();
         List<EndScreenElement> endScreen = videoInfo.getEndScreen();
         formatInfo.mEndScreen = endScreen != null ? new ArrayList<>(endScreen) : null;
@@ -293,7 +297,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
 
     @Override
     public float getVolumeLevel() {
-        return LoudnessHelper.getVolumeLevel(mLoudnessDb);
+        return LoudnessHelper.getVolumeLevel(mLoudnessDb, mTrackAbsoluteLoudnessLkfs, mLoudnessTargetLkfs);
     }
 
     @Override

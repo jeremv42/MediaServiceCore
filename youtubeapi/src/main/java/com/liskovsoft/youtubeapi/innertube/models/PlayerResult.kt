@@ -48,7 +48,9 @@ internal data class PlayerResult(
             )
         }
         data class AudioConfig(
-            val loudnessDb: Float?
+            val loudnessDb: Float?,
+            val trackAbsoluteLoudnessLkfs: Float?,
+            val loudnessTargetLkfs: Float?
         )
     }
     data class Captions(

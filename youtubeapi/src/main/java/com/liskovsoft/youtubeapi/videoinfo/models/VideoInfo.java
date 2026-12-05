@@ -114,6 +114,12 @@ public class VideoInfo {
     @JsonPath("$.playerConfig.audioConfig.loudnessDb")
     private float mLoudnessDb;
 
+    @JsonPath("$.playerConfig.audioConfig.trackAbsoluteLoudnessLkfs")
+    private Float mTrackAbsoluteLoudnessLkfs;
+
+    @JsonPath("$.playerConfig.audioConfig.loudnessTargetLkfs")
+    private Float mLoudnessTargetLkfs;
+
     @JsonPath("$.paidContentOverlay.paidContentOverlayRenderer.text")
     private TextItem mPaidContentText;
 
@@ -429,6 +435,14 @@ public class VideoInfo {
 
     public float getLoudnessDb() {
         return mLoudnessDb;
+    }
+
+    public Float getTrackAbsoluteLoudnessLkfs() {
+        return mTrackAbsoluteLoudnessLkfs;
+    }
+
+    public Float getLoudnessTargetLkfs() {
+        return mLoudnessTargetLkfs;
     }
 
     public boolean isStreamSeekable() {
