@@ -77,6 +77,40 @@ class MediaItemFormatInfoImplTest {
         assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.getAdaptiveFormats()?.first()?.getFormatType())
     }
 
+    @Test
+    fun aRealResponseAtTheTargetIsNotTurnedDown() {
+        // loudnessDb -0.69, trackAbsoluteLoudnessLkfs -14.69, loudnessTargetLkfs -14
+        val formatInfo = MediaItemFormatInfoImpl(parsePlayerResponse("player/web/2025.11.10_player_regular.json"))
+
+        assertEquals(1.0f, formatInfo.getVolumeLevel(), 0.001f)
+    }
+
+    @Test
+    fun aLoudTrackIsBroughtDownToTheTargetOfTheResponse() {
+        val formatInfo = MediaItemFormatInfoImpl(withAudioConfig(PlayerResult.PlayerConfig.AudioConfig(-5f, -9f, -14f)))
+
+        assertEquals(0.562f, formatInfo.getVolumeLevel(), 0.001f)
+    }
+
+    @Test
+    fun withoutAbsoluteLoudnessTheRelativeOneIsUsed() {
+        val formatInfo = MediaItemFormatInfoImpl(withAudioConfig(PlayerResult.PlayerConfig.AudioConfig(5f, null, null)))
+
+        assertEquals(0.562f, formatInfo.getVolumeLevel(), 0.001f)
+    }
+
+    @Test
+    fun withoutAudioConfigTheVolumeIsLeftAsIs() {
+        val formatInfo = MediaItemFormatInfoImpl(withAudioConfig(null))
+
+        assertEquals(1.0f, formatInfo.getVolumeLevel(), 0.001f)
+    }
+
+    private fun withAudioConfig(audioConfig: PlayerResult.PlayerConfig.AudioConfig?): PlayerResult {
+        val response = parsePlayerResponse("player/web/2025.11.10_player_regular.json")
+        return response.copy(playerConfig = response.playerConfig?.copy(audioConfig = audioConfig))
+    }
+
     private fun parsePlayerResponse(path: String) =
         Gson().fromJson(TestHelpers.readResource(path), PlayerResult::class.java)
 }
